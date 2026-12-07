@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Teste WebSocket</title>
+</head>
+<body>
+  <h1>Chat Simples com WebSocket</h1>
+  <p id="status">Conectando...</p>
+
+  <div id="mensagens" style="border: 1px solid #ccc; height: 200px; overflow-y: auto; padding: 10px; margin-bottom: 10px;"></div>
+
+  <input id="campo" type="text" placeholder="Digite uma mensagem..." />
+  <button id="botao">Enviar</button>
+
+  <script>
+    // Pegamos os elementos da tela pelo "id"
+    const statusEl = document.getElementById('status');
+    const mensagensEl = document.getElementById('mensagens');
+    const campoEl = document.getElementById('campo');
+    const botaoEl = document.getElementById('botao');
+
+    // 1. O navegador abre o túnel WebSocket com o servidor
+    const socket = new WebSocket('ws://' + window.location.host);
+
+    // 2. Evento 'open': roda quando a conexão deu certo
+    socket.addEventListener('open', () => {
+      statusEl.textContent = 'Conectado!';
+    });
+
+    // 3. Evento 'message': roda sempre que o servidor envia algo para nós
+    socket.addEventListener('message', (evento) => {
+      const linha = document.createElement('p');
+      linha.textContent = evento.data;
+      mensagensEl.appendChild(linha);
+    });
+
+    // 4. Quando clicar em Enviar, mandamos o texto pelo túnel
+    botaoEl.addEventListener('click', () => {
+      const texto = campoEl.value.trim();
+      if (!texto) return;
+
+      socket.send(texto);
+      campoEl.value = '';
+    });
+  </script>
+</body>
+</html>
